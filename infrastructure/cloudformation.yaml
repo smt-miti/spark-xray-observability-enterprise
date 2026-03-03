@@ -1,0 +1,184 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Spark X-Ray Observability Enterprise Infrastructure (v2 Schema)'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+    Description: Environment name
+  
+  ProjectBucket:
+    Type: String
+    Description: S3 bucket for project artifacts
+  
+  LambdaCodeKey:
+    Type: String
+    Default: lambda-deployment.zip
+    Description: S3 key for Lambda deployment package
+  
+  EnableEncryption:
+    Type: String
+    Default: false
+    AllowedValues: [true, false]
+    Description: Enable KMS encryption
+  
+  EnableVpcEndpoints:
+    Type: String
+    Default: false
+    AllowedValues: [true, false]
+    Description: Enable VPC endpoints
+
+Resources:
+  # IAM Role for Glue Job
+  GlueJobRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'spark-xray-enterprise-glue-role-${Environment}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: glue.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole
+      Policies:
+        - PolicyName: S3Access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                  - s3:ListBucket
+                Resource:
+                  - !Sub 'arn:aws:s3:::${ProjectBucket}'
+                  - !Sub 'arn:aws:s3:::${ProjectBucket}/*'
+
+  # IAM Role for Lambda Function
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'spark-xray-enterprise-lambda-role-${Environment}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+      Policies:
+        - PolicyName: GlueAndS3Access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - glue:GetJob
+                  - glue:GetJobRun
+                  - s3:GetObject
+                  - s3:ListBucket
+                Resource: '*'
+
+  # Lambda Function for Trace Building (v2 Schema)
+  TraceBuilderFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub 'spark-xray-enterprise-trace-builder-${Environment}'
+      Runtime: python3.12
+      Handler: trace_builder.lambda_handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Code:
+        S3Bucket: !Ref ProjectBucket
+        S3Key: !Ref LambdaCodeKey
+      Timeout: 300
+      MemorySize: 512
+      Environment:
+        Variables:
+          PROJECT_BUCKET: !Ref ProjectBucket
+          ENVIRONMENT: !Ref Environment
+          SCHEMA_VERSION: '2.0'
+      Description: 'Enterprise Spark X-Ray trace builder with v2 schema'
+
+  # Glue Job for Testing
+  SampleETLJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: !Sub 'spark-xray-enterprise-sample-etl-${Environment}'
+      Role: !Ref GlueJobRole
+      Command:
+        Name: glueetl
+        ScriptLocation: !Sub 's3://${ProjectBucket}/scripts/sample_etl.py'
+        PythonVersion: '3'
+      DefaultArguments:
+        '--job-language': python
+        '--spark-event-logs-path': !Sub 's3://${ProjectBucket}/spark-logs/'
+        '--enable-metrics': ''
+        '--enable-spark-ui': 'true'
+        '--enable-job-insights': 'true'
+      MaxRetries: 0
+      GlueVersion: '4.0'
+      WorkerType: G.1X
+      NumberOfWorkers: 10
+
+  # EventBridge Rule for Glue Job Completion
+  GlueJobCompletionRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub 'spark-xray-enterprise-glue-completion-${Environment}'
+      Description: 'Trigger Lambda when Glue job completes (Enterprise v2)'
+      EventPattern:
+        source:
+          - aws.glue
+        detail-type:
+          - Glue Job State Change
+        detail:
+          state:
+            - SUCCEEDED
+            - FAILED
+            - STOPPED
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt TraceBuilderFunction.Arn
+          Id: TraceBuilderTarget
+
+  # Permission for EventBridge to invoke Lambda
+  LambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref TraceBuilderFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt GlueJobCompletionRule.Arn
+
+Outputs:
+  LambdaFunctionName:
+    Description: 'Name of the Lambda function'
+    Value: !Ref TraceBuilderFunction
+    Export:
+      Name: !Sub '${AWS::StackName}-LambdaFunction'
+
+  GlueJobName:
+    Description: 'Name of the Glue job'
+    Value: !Ref SampleETLJob
+    Export:
+      Name: !Sub '${AWS::StackName}-GlueJob'
+
+  EventBridgeRuleName:
+    Description: 'Name of the EventBridge rule'
+    Value: !Ref GlueJobCompletionRule
+    Export:
+      Name: !Sub '${AWS::StackName}-EventBridgeRule'
+
+  ProjectBucket:
+    Description: 'S3 bucket for project artifacts'
+    Value: !Ref ProjectBucket
+    Export:
+      Name: !Sub '${AWS::StackName}-ProjectBucket'

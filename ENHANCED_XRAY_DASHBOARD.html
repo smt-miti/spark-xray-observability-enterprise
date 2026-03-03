@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced X-Ray Traces - Interactive Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px;
+        }
+        .trace-card {
+            background: #f8f9fa;
+            border-left: 5px solid #28a745;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .trace-card.failure {
+            border-left-color: #dc3545;
+        }
+        .trace-card.warning {
+            border-left-color: #ffc107;
+        }
+        .trace-id {
+            font-family: 'Courier New', monospace;
+            background: #e9ecef;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 5px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+        }
+        .btn.success { background: #28a745; }
+        .btn.success:hover { background: #1e7e34; }
+        .btn.danger { background: #dc3545; }
+        .btn.danger:hover { background: #c82333; }
+        .btn.warning { background: #ffc107; color: #212529; }
+        .btn.warning:hover { background: #e0a800; }
+        
+        .enhancement-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .enhancement-box h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .before, .after {
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+        .before {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+        .after {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+        .steps {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .steps ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .steps li {
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        .highlight {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .metadata-section {
+            background: #f1f3f4;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .metadata-section h4 {
+            margin-top: 0;
+            color: #1a73e8;
+        }
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 2em;
+            }
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Enhanced X-Ray Traces</h1>
+            <p>View Actionable Spark Job Intelligence</p>
+        </div>
+        
+        <div class="content">
+            <div class="enhancement-box">
+                <h3>🚀 What's Enhanced?</h3>
+                <p>Your X-Ray traces now contain <strong>actionable intelligence</strong> instead of generic abstractions. Support staff can see specific file names, actual filter conditions, performance optimizations, and business context.</p>
+            </div>
+
+            <h2>📊 Your Enhanced Traces</h2>
+            
+            <div class="trace-card">
+                <h3>✅ Working Traces Available</h3>
+                <p><strong>Note:</strong> These are the confirmed working traces from recent executions</p>
+            </div>
+
+            <div class="trace-card failure">
+                <h3>❌ OOM Failure (Enhanced Context)</h3>
+                <p><strong>Job:</strong> spark-xray-test-failure-oom</p>
+                <div class="trace-id">1-69a54ab5-0000000000064c06673925b6</div>
+                <p><strong>What you'll see:</strong> Detailed failure context, Spark optimization details, executor failure info</p>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces/1-69a54ab5-0000000000064c06673925b6" class="btn danger" target="_blank">View Failure Trace</a>
+            </div>
+
+            <div class="trace-card warning">
+                <h3>⚠️ File Not Found (Early Failure)</h3>
+                <p><strong>Job:</strong> spark-xray-test-failure-file-not-found</p>
+                <div class="trace-id">1-69a54a2f-0000000000064c065f367305</div>
+                <p><strong>What you'll see:</strong> Early failure tracing with complete error context</p>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces/1-69a54a2f-0000000000064c065f367305" class="btn warning" target="_blank">View Early Failure</a>
+            </div>
+
+            <div class="trace-card warning">
+                <h3>⚠️ Missing Arguments (Job Configuration Error)</h3>
+                <p><strong>Job:</strong> spark-xray-enterprise-sample-etl-dev</p>
+                <div class="trace-id">1-69a54b44-0000000000064c066fbc3316</div>
+                <p><strong>What you'll see:</strong> Configuration error tracing with enhanced error context</p>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces/1-69a54b44-0000000000064c066fbc3316" class="btn warning" target="_blank">View Config Error</a>
+            </div>
+
+            <div class="trace-card">
+                <h3>🔄 Latest Successful Job (Processing)</h3>
+                <p><strong>Job:</strong> spark-xray-enterprise-sample-etl-dev</p>
+                <div class="trace-id">1-69a555fe-0000000000064c07136d3b98</div>
+                <p><strong>Status:</strong> Just created - may take a few minutes to appear in X-Ray console</p>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces/1-69a555fe-0000000000064c07136d3b98" class="btn" target="_blank">View Latest Trace</a>
+            </div>
+
+            <h2>🔍 How to View Enhanced Information</h2>
+            
+            <div class="steps">
+                <h3>Step-by-Step Guide:</h3>
+                <ol>
+                    <li><strong>Click any "View in X-Ray Console" button above</strong></li>
+                    <li><strong>Click on the trace timeline</strong> to open detailed view</li>
+                    <li><strong>Click on "SQL Execution" subsegments</strong> (these contain the enhanced info)</li>
+                    <li><strong>Click the "Metadata" tab</strong> in the subsegment details panel</li>
+                    <li><strong>Explore the three sections:</strong> business, technical, diagnostics</li>
+                </ol>
+            </div>
+
+            <div class="highlight">
+                <strong>💡 Pro Tip:</strong> The enhanced information is in the <strong>subsegment metadata</strong>, not the root segment. Look for subsegments named "SQL Execution: [specific operation]" instead of generic names.
+            </div>
+
+            <h2>📈 Before vs After Enhancement</h2>
+            
+            <div class="comparison">
+                <div class="before">
+                    <h4>❌ Before (Generic)</h4>
+                    <pre>{
+  "name": "SQL Execution: Read -> Filter -> Aggregate -> Write",
+  "metadata": {
+    "business": {
+      "summary": "Read -> Filter -> Aggregate -> Write",
+      "inputs": ["s3://bucket/path", "s3://bucket/path"],
+      "outputs": ["s3://bucket/path"]
+    },
+    "technical": {
+      "logical_operations": [],
+      "physical_plan_signature": "FileScan + Filter + HashAggregate"
+    }
+  }
+}</pre>
+                </div>
+                
+                <div class="after">
+                    <h4>✅ After (Actionable)</h4>
+                    <pre>{
+  "name": "SQL Execution: Read from Source: sales.csv → Filter records (data quality filters)",
+  "metadata": {
+    "business": {
+      "summary": "Process sales data: read CSV, filter invalid records, aggregate by category",
+      "inputs": ["Source: sales.csv (from input)"],
+      "outputs": ["Output File: aggregated_results.parquet"],
+      "operation_details": "Data summarization and analytics",
+      "business_impact": "Business-critical data processing"
+    },
+    "technical": {
+      "logical_operations": [
+        {
+          "type": "FileScan",
+          "operation": "Read data from storage",
+          "details": {
+            "format": "csv",
+            "location": "s3://bucket/input/sales.csv",
+            "partition_filters": "none"
+          }
+        }
+      ],
+      "physical_plan_signature": "FileScan(sales.csv) → Filter(amount > 0) → HashAggregate(category)",
+      "performance_characteristics": {
+        "predicate_pushdown": "Enabled - filters at source"
+      }
+    }
+  }
+}</pre>
+                </div>
+            </div>
+
+            <h2>🎯 What Each Section Contains</h2>
+            
+            <div class="metadata-section">
+                <h4>📋 Business Section</h4>
+                <ul>
+                    <li><strong>summary:</strong> Specific operation description with real file names</li>
+                    <li><strong>inputs:</strong> Actual data sources with meaningful context</li>
+                    <li><strong>outputs:</strong> Deduplicated target names</li>
+                    <li><strong>operation_details:</strong> Business context and purpose</li>
+                    <li><strong>business_impact:</strong> Impact assessment for prioritization</li>
+                </ul>
+            </div>
+
+            <div class="metadata-section">
+                <h4>🔧 Technical Section</h4>
+                <ul>
+                    <li><strong>logical_operations:</strong> Structured array of actual Spark operations</li>
+                    <li><strong>physical_plan_signature:</strong> Actionable plan with parameters</li>
+                    <li><strong>performance_characteristics:</strong> Spark optimization insights</li>
+                    <li><strong>optimization_applied:</strong> List of applied optimizations</li>
+                    <li><strong>data_flow_pattern:</strong> Processing pattern classification</li>
+                </ul>
+            </div>
+
+            <div class="metadata-section">
+                <h4>📊 Diagnostics Section</h4>
+                <ul>
+                    <li><strong>duration_sec:</strong> Execution timing</li>
+                    <li><strong>executor_failures:</strong> Failure count for troubleshooting</li>
+                    <li><strong>error_type:</strong> Specific error classification</li>
+                    <li><strong>spark_exception:</strong> Complete exception messages</li>
+                </ul>
+            </div>
+
+            <h2>🚀 Quick Access Links</h2>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces" class="btn" target="_blank">🔍 X-Ray Traces Console</a>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/service-map" class="btn" target="_blank">🗺️ Service Map</a>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/analytics" class="btn" target="_blank">📈 Analytics</a>
+            </div>
+
+            <div class="highlight">
+                <strong>🎯 Start Here:</strong> Click any trace link above, then follow the step-by-step guide to see the enhanced metadata in the subsegment details!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add click tracking for better UX
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                console.log('Opening X-Ray trace:', this.href);
+            });
+        });
+        
+        // Add copy functionality for trace IDs
+        document.querySelectorAll('.trace-id').forEach(traceId => {
+            traceId.style.cursor = 'pointer';
+            traceId.title = 'Click to copy trace ID';
+            traceId.addEventListener('click', function() {
+                navigator.clipboard.writeText(this.textContent).then(() => {
+                    const original = this.textContent;
+                    this.textContent = 'Copied!';
+                    this.style.background = '#d4edda';
+                    setTimeout(() => {
+                        this.textContent = original;
+                        this.style.background = '#e9ecef';
+                    }, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+    "widgets": [
+        {
+            "type": "metric",
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 6,
+            "properties": {
+                "metrics": [
+                    [ "AWS/Lambda", "Invocations", "FunctionName", "spark-xray-poc-trace-builder" ],
+                    [ ".", "Duration", ".", "." ]
+                ],
+                "view": "timeSeries",
+                "stacked": false,
+                "region": "us-east-1",
+                "title": "Lambda Trace Builder Performance",
+                "period": 300,
+                "stat": "Sum"
+            }
+        },
+        {
+            "type": "metric",
+            "x": 12,
+            "y": 0,
+            "width": 12,
+            "height": 6,
+            "properties": {
+                "metrics": [
+                    [ "AWS/X-Ray", "ApproximateTraceCount", "GroupName", "Default" ]
+                ],
+                "view": "timeSeries",
+                "stacked": false,
+                "region": "us-east-1",
+                "title": "X-Ray Traces Generated",
+                "period": 300,
+                "stat": "Sum"
+            }
+        },
+        {
+            "type": "log",
+            "x": 0,
+            "y": 6,
+            "width": 24,
+            "height": 6,
+            "properties": {
+                "query": "SOURCE '/aws/lambda/spark-xray-poc-trace-builder'\n| fields @timestamp, @message\n| filter @message like /Successfully created/\n| sort @timestamp desc\n| limit 20",
+                "region": "us-east-1",
+                "title": "Successful Trace Creation Events",
+                "view": "table"
+            }
+        }
+    ]
+}

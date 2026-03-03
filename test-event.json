@@ -1,0 +1,17 @@
+﻿{
+  "version": "0",
+  "id": "test-early-failure",
+  "detail-type": "Glue Job State Change",
+  "source": "aws.glue",
+  "account": "403579070712",
+  "time": "2026-03-02T05:06:19Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "jobName": "spark-xray-test-failure-file-not-found",
+    "jobRunId": "jr_6fa8c5a826aabc33c1e41dfe35dab5e71e1c12ac6fa6addf66b5233fcb97bae6",
+    "state": "FAILED",
+    "severity": "ERROR",
+    "message": "AnalysisException: Path does not exist: s3://spark-xray-enterprise-403579070712-us-east-1/input/non-existent-file.csv"
+  }
+}

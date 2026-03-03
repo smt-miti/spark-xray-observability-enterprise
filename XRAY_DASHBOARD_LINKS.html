@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spark X-Ray Observability Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #232f3e;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        .section h2 {
+            color: #ff9900;
+            margin-top: 0;
+        }
+        .trace-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007dbc;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .trace-card.success {
+            border-left-color: #4caf50;
+        }
+        .trace-card.failure {
+            border-left-color: #f44336;
+        }
+        .trace-card h3 {
+            margin: 0 0 10px 0;
+            color: #232f3e;
+        }
+        .trace-card p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .link-button {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #ff9900;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 5px 5px 5px 0;
+            font-size: 14px;
+        }
+        .link-button:hover {
+            background-color: #e68900;
+        }
+        .link-button.primary {
+            background-color: #007dbc;
+        }
+        .link-button.primary:hover {
+            background-color: #005a8b;
+        }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+        .status-success {
+            background-color: #4caf50;
+        }
+        .status-failure {
+            background-color: #f44336;
+        }
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .quick-link-card {
+            background: #007dbc;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+        }
+        .quick-link-card:hover {
+            background: #005a8b;
+            color: white;
+        }
+        .quick-link-card h3 {
+            margin: 0 0 10px 0;
+        }
+        .code-block {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Spark X-Ray Observability Dashboard</h1>
+        
+        <div class="quick-links">
+            <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces" class="quick-link-card">
+                <h3>📊 All Traces</h3>
+                <p>View all Spark job traces</p>
+            </a>
+            <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/service-map" class="quick-link-card">
+                <h3>🗺️ Service Map</h3>
+                <p>Visual service architecture</p>
+            </a>
+            <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/analytics" class="quick-link-card">
+                <h3>📈 Analytics</h3>
+                <p>Performance analytics</p>
+            </a>
+        </div>
+
+        <div class="section">
+            <h2>✅ Success Scenarios</h2>
+            
+            <div class="trace-card success">
+                <h3>Normal Job Execution</h3>
+                <p><strong>Job:</strong> spark-xray-enterprise-sample-etl-dev</p>
+                <p><strong>Trace ID:</strong> 1-69a50eb3-0000000000064c02d39a120d</p>
+                <p><strong>Operations:</strong> Read → Filter → Aggregate → Write</p>
+                <span class="status-badge status-success">SUCCESS</span>
+                <br><br>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces/1-69a50eb3-0000000000064c02d39a120d" class="link-button primary">View Trace</a>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>❌ Failure Scenarios</h2>
+            
+            <div class="trace-card failure">
+                <h3>Out of Memory Failure</h3>
+                <p><strong>Job:</strong> spark-xray-test-failure-oom</p>
+                <p><strong>Trace ID:</strong> 1-69a517d6-0000000000064c035ef781cd</p>
+                <p><strong>Error:</strong> Driver maxResultSize exceeded (1111.2 MiB > 1024.0 MiB)</p>
+                <span class="status-badge status-failure">OOM FAILURE</span>
+                <br><br>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces/1-69a517d6-0000000000064c035ef781cd" class="link-button primary">View Trace</a>
+            </div>
+
+            <div class="trace-card failure">
+                <h3>Early Failure - File Not Found</h3>
+                <p><strong>Job:</strong> spark-xray-test-failure-file-not-found</p>
+                <p><strong>Trace ID:</strong> 1-69a51b29-0000000000064c0391aeeee9</p>
+                <p><strong>Error:</strong> Path does not exist: non-existent-file.csv</p>
+                <p><strong>Special:</strong> ⭐ Created from EventBridge data (no Spark logs)</p>
+                <span class="status-badge status-failure">EARLY FAILURE</span>
+                <br><br>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces/1-69a51b29-0000000000064c0391aeeee9" class="link-button primary">View Trace</a>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔍 How to Navigate X-Ray</h2>
+            
+            <h3>1. Service Map View</h3>
+            <p>Shows the overall architecture and service relationships:</p>
+            <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/service-map" class="link-button">Open Service Map</a>
+            
+            <h3>2. Traces Timeline</h3>
+            <p>Individual trace details with timing and operations:</p>
+            <ul>
+                <li><strong>Green segments:</strong> Successful operations</li>
+                <li><strong>Red segments:</strong> Failed operations</li>
+                <li><strong>Click segments:</strong> View detailed metadata</li>
+            </ul>
+            
+            <h3>3. Filtering Traces</h3>
+            <p>Use these filters in the Traces view:</p>
+            <div class="code-block">
+                annotation.job_name = "spark-xray-enterprise-sample-etl-dev"<br>
+                annotation.operation_category = "Failure"<br>
+                service("Glue Job")<br>
+                fault = true
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 What You'll See in Each Trace</h2>
+            
+            <h3>Success Trace Features:</h3>
+            <ul>
+                <li>✅ Multiple SQL execution subsegments</li>
+                <li>✅ Business-readable names: "Read → Filter → Aggregate"</li>
+                <li>✅ Complete metadata: business/technical/diagnostics</li>
+                <li>✅ Schema version 2.0</li>
+            </ul>
+            
+            <h3>Failure Trace Features:</h3>
+            <ul>
+                <li>❌ Root segment marked as fault (red in UI)</li>
+                <li>❌ Complete exception details in cause section</li>
+                <li>❌ Business failure names: "File Access Failure"</li>
+                <li>❌ Diagnostic metrics: executor_failures, error_type</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🚀 Quick Start</h2>
+            <ol>
+                <li><strong>Start here:</strong> <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces" class="link-button">X-Ray Traces</a></li>
+                <li><strong>Set time range:</strong> "Last 6 hours" or "Last day"</li>
+                <li><strong>Look for:</strong> Traces with "Glue Job" in the name</li>
+                <li><strong>Click any trace:</strong> See detailed timeline and metadata</li>
+                <li><strong>Explore subsegments:</strong> Click on individual operations</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>🎯 Key Success Indicators</h2>
+            <p>When everything is working correctly, you should see:</p>
+            <ul>
+                <li>✅ <strong>Service Map:</strong> Multiple "Glue Job" nodes with metrics</li>
+                <li>✅ <strong>Traces List:</strong> Green (success) and red (failure) traces</li>
+                <li>✅ <strong>Business Names:</strong> Human-readable operation descriptions</li>
+                <li>✅ <strong>Complete Metadata:</strong> Full technical and diagnostic information</li>
+                <li>✅ <strong>Failure Visibility:</strong> All failures traced, including early failures</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

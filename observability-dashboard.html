@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Spark X-Ray Observability Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .header { background: #232f3e; color: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; }
+        .section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; }
+        .link-card { background: #e7f3ff; padding: 15px; border-radius: 5px; border-left: 4px solid #0073bb; }
+        .link-card h4 { margin: 0 0 10px 0; color: #0073bb; }
+        .link-card a { color: #0073bb; text-decoration: none; font-weight: bold; }
+        .link-card a:hover { text-decoration: underline; }
+        .status { background: #d4edda; padding: 10px; border-radius: 5px; border-left: 4px solid #28a745; }
+        .trace-info { background: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 Spark X-Ray Observability Dashboard</h1>
+        <p>Zero-code observability for AWS Glue and EMR Serverless Spark jobs</p>
+    </div>
+
+    <div class="section">
+        <h2>📊 Current Status</h2>
+        <div class="status">
+            <strong>✅ System Status:</strong> All components operational<br>
+            <strong>✅ Last Job:</strong> spark-xray-poc-sample-etl (SUCCEEDED)<br>
+            <strong>✅ Traces Generated:</strong> 1 trace with detailed subsegments<br>
+            <strong>✅ Cost:</strong> $0 (using native AWS consoles)
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🔍 X-Ray Trace Analysis</h2>
+        <div class="trace-info">
+            <strong>Active Trace ID:</strong> 1-69a263c6-0000000000064bda1ef8581a<br>
+            <strong>Job Duration:</strong> 25.27 seconds<br>
+            <strong>Operations:</strong> Read Dataset → Filter Records → Aggregate → Write Dataset
+        </div>
+        <br>
+        <div class="link-grid">
+            <div class="link-card">
+                <h4>🗺️ Service Map</h4>
+                <p>Visual representation of your Spark job execution flow</p>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/service-map" target="_blank">View Service Map →</a>
+            </div>
+            <div class="link-card">
+                <h4>🔍 Your Trace</h4>
+                <p>Detailed breakdown of the specific job execution</p>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces/1-69a263c6-0000000000064bda1ef8581a" target="_blank">View Trace Details →</a>
+            </div>
+            <div class="link-card">
+                <h4>📋 All Traces</h4>
+                <p>Browse all recent Spark job executions</p>
+                <a href="https://us-east-1.console.aws.amazon.com/xray/home?region=us-east-1#/traces" target="_blank">View All Traces →</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📈 CloudWatch Metrics</h2>
+        <div class="link-grid">
+            <div class="link-card">
+                <h4>📊 Observability Dashboard</h4>
+                <p>Custom dashboard with Glue, Lambda, and X-Ray metrics</p>
+                <a href="https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards:name=SparkXRayObservability" target="_blank">View Dashboard →</a>
+            </div>
+            <div class="link-card">
+                <h4>⚙️ Glue Job Metrics</h4>
+                <p>Performance metrics for your Spark jobs</p>
+                <a href="https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#metricsV2:graph=~();query=AWS%2FGlue" target="_blank">View Glue Metrics →</a>
+            </div>
+            <div class="link-card">
+                <h4>🔧 Lambda Metrics</h4>
+                <p>Trace builder function performance</p>
+                <a href="https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#metricsV2:graph=~();query=AWS%2FLambda%20FunctionName%3Dspark-xray-poc-trace-builder" target="_blank">View Lambda Metrics →</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🚀 Quick Actions</h2>
+        <div class="link-grid">
+            <div class="link-card">
+                <h4>▶️ Run Test Job</h4>
+                <p>Execute another Glue job to generate new traces</p>
+                <a href="https://us-east-1.console.aws.amazon.com/glue/home?region=us-east-1#etl:tab=jobs" target="_blank">Glue Jobs Console →</a>
+            </div>
+            <div class="link-card">
+                <h4>📝 Lambda Logs</h4>
+                <p>View trace builder function logs</p>
+                <a href="https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-groups/log-group/$252Faws$252Flambda$252Fspark-xray-poc-trace-builder" target="_blank">View Logs →</a>
+            </div>
+            <div class="link-card">
+                <h4>🏗️ Infrastructure</h4>
+                <p>View the CloudFormation stack</p>
+                <a href="https://us-east-1.console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/stackinfo?stackId=spark-xray-poc-stack" target="_blank">View Stack →</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📋 Architecture Summary</h2>
+        <p><strong>Data Flow:</strong></p>
+        <ol>
+            <li><strong>Glue Job Execution</strong> → Spark event logs stored in S3</li>
+            <li><strong>EventBridge Rule</strong> → Triggers on job completion</li>
+            <li><strong>Lambda Function</strong> → Parses events and creates X-Ray segments</li>
+            <li><strong>X-Ray Service</strong> → Stores and visualizes traces</li>
+            <li><strong>CloudWatch</strong> → Collects metrics from all components</li>
+        </ol>
+        
+        <p><strong>Key Benefits:</strong></p>
+        <ul>
+            <li>✅ Zero-code observability (no application changes required)</li>
+            <li>✅ Business-readable operation names</li>
+            <li>✅ Native AWS integration</li>
+            <li>✅ Post-execution forensic analysis</li>
+            <li>✅ Cost-effective (no additional services)</li>
+        </ul>
+    </div>
+</body>
+</html>
